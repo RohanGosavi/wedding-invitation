@@ -117,6 +117,41 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   <button id="openBtn">OPEN INVITATION</button>
   <p id="err">The 3D scene could not start in this browser, but the details are all here: 4:00 PM onwards.</p>
 </section>
+<style>
+#seal{position:absolute;inset:0;z-index:9;display:block;width:100%;padding:0;text-align:center;overflow:hidden;
+  background:radial-gradient(120% 80% at 50% 46%,#fff6ee,#fbe2d1 55%,#f3c2ad);transition:opacity 1.2s ease,visibility 1.2s,transform 1.4s ease}
+.unsealed #seal{opacity:0;visibility:hidden;transform:scale(1.08)}
+#seal svg.env{position:absolute;inset:0;width:100%;height:100%}
+.wax{position:absolute;left:50%;top:46%;width:17cqh;height:17cqh;margin:-8.5cqh 0 0 -8.5cqh;display:grid;place-items:center;
+  filter:drop-shadow(0 .8cqh 1.4cqh rgba(110,35,25,.38));animation:breathe 2.6s ease-in-out infinite}
+.wax svg{position:absolute;inset:0;width:100%;height:100%}
+.wax span{position:relative;font:400 6cqh/1 "Pinyon Script",cursive;color:#f6d9a0;text-shadow:0 .15cqh .2cqh rgba(70,15,10,.6)}
+.wax small{font-size:.6em;margin:0 .08em}
+.tap{position:absolute;left:0;right:0;top:calc(46% + 11.5cqh);font:500 1.45cqh/1 Cinzel,serif;letter-spacing:.42em;padding-left:.42em;color:var(--rose)}
+@keyframes breathe{50%{transform:scale(1.045)}}
+#seal:focus-visible .tap{text-decoration:underline}
+</style>
+<button id="seal" aria-label="Tap to open the invitation of Akshata and Rohan">
+  <svg class="env" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 0L50 46L100 0Z" fill="#fff8f1" fill-opacity=".75"/>
+    <path d="M0 100L50 46L100 100Z" fill="#f6cdb9" fill-opacity=".35"/>
+    <g fill="none" stroke="#c9a05e" stroke-width="1" vector-effect="non-scaling-stroke">
+      <path d="M0 0L50 46L100 0" vector-effect="non-scaling-stroke"/><path d="M0 100L50 46L100 100" stroke-opacity=".55" vector-effect="non-scaling-stroke"/>
+      <path d="M3 2.2L50 45.200L97 2.2" stroke-opacity=".4" vector-effect="non-scaling-stroke"/>
+    </g>
+  </svg>
+  <span class="wax">
+    <svg viewBox="0 0 120 120" aria-hidden="true">
+      <defs><radialGradient id="wx" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#c85a48"/><stop offset=".55" stop-color="#a23a2c"/><stop offset="1" stop-color="#7c2419"/></radialGradient></defs>
+      <circle cx="60" cy="60" r="50" fill="none" stroke="url(#wx)" stroke-width="13" stroke-dasharray=".1 15.600" stroke-linecap="round"/>
+      <circle cx="60" cy="60" r="50" fill="url(#wx)"/>
+      <circle cx="60" cy="60" r="40" fill="none" stroke="#e7bd6a" stroke-opacity=".8" stroke-width="1"/>
+      <circle cx="60" cy="60" r="43.500" fill="none" stroke="#5e170f" stroke-opacity=".35" stroke-width="2"/>
+    </svg>
+    <span>A<small>&amp;</small>R</span>
+  </span>
+  <span class="tap">TAP TO OPEN</span>
+</button>
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -409,7 +444,7 @@ function buildScene() {
   let t0 = performance.now();
   const loop = () => { if (!document.hidden) draw((performance.now() - t0) / 1000); requestAnimationFrame(loop); };
   startIntro = () => { introAt = (performance.now() - t0) / 1000; };
-  window.__still = (t, a) => { azT = a || 0; introAt = -100; az = azT; el = elT; frame.classList.add('open'); draw(t); };
+  window.__still = (t, a) => { frame.classList.add('unsealed'); azT = a || 0; introAt = -100; az = azT; el = elT; frame.classList.add('open'); draw(t); };
   if (!STILL) loop();
 }
 
@@ -528,6 +563,9 @@ FIRST.forEach(ev => addEventListener(ev, startMusic, true));
 startMusic();
 let resume = false; // stop when the guest leaves the page, carry on when they return
 document.addEventListener('visibilitychange', () => { if (document.hidden) { resume = !audio.paused; audio.pause(); } else if (resume) playMusic(); });
+
+/* ================= seal: the first tap breaks the seal and starts the song ================= */
+document.getElementById('seal').addEventListener('click', () => { startMusic(); frame.classList.add('unsealed'); document.getElementById('openBtn').focus({ preventScroll: true }); });
 
 /* ================= open ================= */
 document.getElementById('openBtn').addEventListener('click', () => {
